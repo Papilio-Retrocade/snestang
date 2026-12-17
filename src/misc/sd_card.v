@@ -426,7 +426,12 @@ always @(posedge clk) begin
 				  if(image_target <= 8'd7) begin  // images 0..7 are supported
 					 $display("sd_card.v: MCU inserted image %0d with %0d bytes", image_target, { image_size[63:8], data_in } );
 					 direct_start[image_target] <= 32'd0;
-					 image_mounted[image_target] <= 1'b1;
+				 // Only fire image_mounted for a real insertion (size > 0).
+				 // sdc_image_open sends eject (size=0) before insert; firing
+				 // on the eject would deadlock the ROM loader FSM because the
+				 // file handle isn't open yet when the FPGA requests sector 0.
+				 if({ image_size[63:8], data_in } != 64'd0)
+				   image_mounted[image_target] <= 1'b1;
 				  end
 			   end
 			end
@@ -469,6 +474,7 @@ always @(posedge clk) begin
                if(byte_cnt == 4'd4) begin
 				  direct_start[image_target] <= { ds, data_in };
 				  $display("sd_card.v: MCU direct start %0d with offset %0d(%8x)", image_target, { ds, data_in }, { ds, data_in });
+
 			   end
 			end
 

@@ -172,9 +172,15 @@ module iosys_retrocade #(
     wire [7:0] int_ack;
     wire       sdc_irq, sdc_iack;
 
-    assign int_in   = {6'b000000, sdc_irq, hid_irq};
-    assign hid_iack = int_ack[0];
-    assign sdc_iack = int_ack[1];
+    // ESP32 firmware (sysctrl.c sys_handle_interrupts) dispatches:
+    //   bit 0 -> sys_handle_event   (SYSCTRL, not used here)
+    //   bit 1 -> hid_handle_event   (HID)
+    //   bit 3 -> sdc_handle_event   (SDC)
+    // Bit positions MUST match — otherwise SDC IRQs get routed to HID handler
+    // and ROM loading never completes.
+    assign int_in   = {4'b0000, sdc_irq, 1'b0, hid_irq, 1'b0};
+    assign hid_iack = int_ack[1];
+    assign sdc_iack = int_ack[3];
     assign irqn     = ~(|int_in);   // active-low: assert when any interrupt pending
 
     sysctrl #(.CORE_ID(CORE_ID)) sysctrl_inst (
@@ -262,9 +268,10 @@ module iosys_retrocade #(
     // ROM Loader FSM: load ROM from SD card to snestang's loader interface
     //
     // Flow:
-    //   1. MCU sends SDC CMD 4 (INSERTED) -> sd_image_mounted[0] pulses
-    //   2. MCU sends SDC CMD 6 (DIRECT ACCESS) -> direct_start[0] set
-    //   3. FSM asserts rstart[0], FPGA reads sectors from physical SD card
+    //   1. MCU sends SDC CMD 4 (INSERTED) -> image_size captured, sd_image_mounted[0] pulses
+    //   2. FSM asserts rstart[0] for sector 0 -> sd_card IRQ fires
+    //   3. MCU translates logical sector -> physical LBA via FAT cluster table, sends CMD 2
+    //   4. FPGA reads physical sector from SD card
     //   4. sd_outen bytes forwarded to rom_do/rom_do_valid
     //   5. After image_size bytes, rom_loading deasserted
     // =========================================================================

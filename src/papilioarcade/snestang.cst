@@ -141,6 +141,8 @@ IO_PORT "O_sdram_dqm[1]" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
 
 IO_LOC "O_sdram_clk" A14;
 IO_PORT "O_sdram_clk" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+IO_LOC "O_sdram_cke" B14;
+IO_PORT "O_sdram_cke" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
 IO_LOC "O_sdram_wen_n" K16;
 IO_PORT "O_sdram_wen_n" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
 IO_LOC "O_sdram_ras_n" K15;

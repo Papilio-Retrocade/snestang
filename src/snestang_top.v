@@ -15,8 +15,18 @@ module snestang_top (
     input sys_clk,
     input s0,
 
+`ifdef MCU_BL616
+    // UART interface to ESP32-S3 (GPIO43→E14=uart_rx, GPIO44←C9=uart_tx)
+    input  UART_RXD,
+    output UART_TXD,
+`else
     // ESP32 FPGA Companion SPI bus (m0s[0]=MISO, m0s[1]=MOSI, m0s[2]=SS, m0s[3]=CLK, m0s[4]=IRQn, m0s[5]=flash_cs)
     inout [5:0] m0s,
+    // MicroSD (managed by ESP32 SPI iosys)
+    output sd_clk,
+    inout  sd_cmd,
+    inout  [3:0] sd_dat,
+`endif
 
     // HDMI TX
     output       tmds_clk_p,
@@ -26,11 +36,6 @@ module snestang_top (
 
     // LED
     output [7:0] led,
-
-    // MicroSD
-    output sd_clk,
-    inout  sd_cmd,
-    inout  [3:0] sd_dat,
 
     // SPI flash
     // output flash_spi_cs_n,          // chip select
@@ -615,6 +620,16 @@ snes2hdmi s2h(
     .tmds_d_n(tmds_d_n), .tmds_d_p(tmds_d_p)
 );
 
+`ifdef MCU_BL616
+iosys_bl616 #(.CORE_ID(2), .FREQ(21_484_000)) iosys (    // CORE_ID 2 = snestang
+    .clk(mclk), .hclk(hclk), .resetn(resetn),
+    .overlay(overlay), .overlay_x(overlay_x), .overlay_y(overlay_y),
+    .overlay_color(overlay_color),
+    .hid1(hid1), .hid2(hid2),
+    .uart_rx(UART_RXD), .uart_tx(UART_TXD),
+    .rom_loading(loading), .rom_do(loader_do), .rom_do_valid(loader_do_valid)
+);
+`else
 iosys_retrocade #(.CORE_ID(8'h06), .FREQ(21_484_000)) iosys (
     .clk(mclk), .hclk(hclk), .resetn(resetn),
     .m0s(m0s),
@@ -624,6 +639,7 @@ iosys_retrocade #(.CORE_ID(8'h06), .FREQ(21_484_000)) iosys (
     .sd_clk(sd_clk), .sd_cmd(sd_cmd), .sd_dat(sd_dat),
     .rom_loading(loading), .rom_do(loader_do), .rom_do_valid(loader_do_valid)
 );
+`endif
 
 `else       // VERILATOR
 

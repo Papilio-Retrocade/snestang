@@ -305,7 +305,7 @@ always @(*) begin
 end
 
 reg [7:0] bsram_dout_reg;
-assign bsram_dout = (cycle[4] && oe_latch[0] && port[0] == PORT_BSRAM) ? (ds[0][0] ? dq_in[7:0] : dq_in[15:8]) : bsram_dout_reg;
+assign bsram_dout = (cycle[5] && oe_latch[0] && port[0] == PORT_BSRAM) ? (ds[0][0] ? dq_in[7:0] : dq_in[15:8]) : bsram_dout_reg;
 
 //
 // SDRAM state machine
@@ -377,11 +377,11 @@ always @(posedge clk) begin
                 din_latch[0] <= next_din[0];
                 ds[0] <= next_ds[0];
                 if (next_port[0] != PORT_NONE) cmd <= CMD_BankActivate;
-                write_delay <= next_oe[0] & next_we[1];     // delay aram write when cpu is read
+                write_delay <= 1'b0;     // write_delay not needed with adjusted capture timing (PSDA=225deg, capture at cycle[6])
             end
 
             // bank 2 - ARAM
-            if (cycle[1] & ~write_delay | cycle[3] & write_delay) begin
+            if (cycle[1]) begin
                 port[1] <= next_port[1];
                 { we_latch[1], oe_latch[1] } <= { next_we[1], next_oe[1] };
                 addr_latch[1] <= next_addr[1];
@@ -396,7 +396,7 @@ always @(posedge clk) begin
             end
 
             // bank 3 - VRAM
-            if (cycle[4]) begin
+            if (cycle[5]) begin
                 port[2] <= next_port[2];
                 { we_latch[2], oe_latch[2] } <= { next_we[2], next_oe[2] };
                 addr_latch[2] <= next_addr[2];
@@ -442,8 +442,8 @@ always @(posedge clk) begin
                 endcase
             end
 
-            // ARAM
-            if (cycle[3] & ~write_delay | cycle[6] & write_delay) begin
+            // ARAM: READ CAS at cycle[3], WRITE CAS at cycle[4] (avoids DQ conflict with VRAM capture at cycle[3])
+            if ((cycle[3] & oe_latch[1]) | (cycle[4] & we_latch[1])) begin
                 if (oe_latch[1] || we_latch[1]) begin
                     cmd <= we_latch[1]?CMD_Write:CMD_Read;
                     if (we_latch[1]) begin
@@ -480,7 +480,7 @@ always @(posedge clk) begin
 
             // read
             // ROM, WRAM, BSRAM and RV
-            if (cycle[5] && oe_latch[0]) begin
+            if (cycle[6] && oe_latch[0]) begin
                 case (port[0])
                 PORT_CPU:   if (cpu_port) cpu_port1 <= dq_in; else cpu_port0 <= dq_in;
                 PORT_BSRAM: bsram_dout_reg <= ds[0][0] ? dq_in[7:0] : dq_in[15:8];
@@ -490,17 +490,17 @@ always @(posedge clk) begin
             end
 
             // ARAM
-            if (cycle[6] && oe_latch[1]) aram_dout <= dq_in;
+            if (cycle[7] && oe_latch[1]) aram_dout <= dq_in;
 
-            // VRAM
-            if (cycle[2] && oe_latch[2]) begin
+            // VRAM: data from previous rotation's CAS@cycle[7] arrives at cycle[3] with PSDA=225deg
+            if (cycle[3] && oe_latch[2]) begin
                 case (port[2])
 				PORT_VRAM: { vram2_dout, vram1_dout } <= dq_in;
 				PORT_VRAM1: vram1_dout <= dq_in[7:0];
 				PORT_VRAM2: vram2_dout <= dq_in[15:8];
                 endcase
             end
-            if (cycle[2] && we_latch[2]) begin
+            if (cycle[3] && we_latch[2]) begin
                 case (port[2])
 				PORT_VRAM: { vram2_dout, vram1_dout } <= din_latch[2];
 				PORT_VRAM1: vram1_dout <= din_latch[2][7:0];

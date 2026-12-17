@@ -9,6 +9,13 @@ create_generated_clock -name mclk -source [get_nets {fclk}] -divide_by 4 [get_ne
 create_clock -name hclk5 -period 2.694 -waveform {0 1.347} [get_nets {hclk5}]
 create_generated_clock -name hclk -source [get_nets {hclk5}] -master_clock hclk5 -divide_by 5 [get_nets {hclk}]
 
+// SPI clock from ESP32 MCU (m0s[3]) - async to FPGA clocks, max 20 MHz
+// Constraint added to force Gowin to use proper clock routing and check SPI paths.
+// The SPI-to-mclk crossing is handled by a 2-FF synchronizer (false paths).
+create_clock -name spi_clk -period 50 -waveform {0 25} [get_ports {m0s[3]}]
+set_false_path -from [get_clocks {spi_clk}] -to [get_clocks {mclk}]
+set_false_path -from [get_clocks {mclk}] -to [get_clocks {spi_clk}]
+
 // see start of sdram_snes.v for detailed timing of sdram
 // SNES to sdram, 3*fclk
 set_multicycle_path 3 -setup -end -from [get_clocks {mclk}] -to [get_clocks {fclk}]

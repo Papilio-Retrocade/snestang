@@ -1,0 +1,140 @@
+// snestang_bl616.cst — Papilio Retrocade pin constraints for snestang BL616 UART iosys
+// GW2A-LV18PG256C8/I7 (GW2A-18C)
+//
+// This variant uses iosys_bl616 (UART) instead of iosys_retrocade (SPI).
+// E14: FPGA uart_rx — ESP32 GPIO43 (TX) drives this pin
+// C9:  FPGA uart_tx — ESP32 GPIO44 (RX) reads this pin
+//
+// Sources (verified working):
+//   Clock/HDMI/SDRAM: based on papilioarcade/snestang.cst
+//   UART pins: papilio_retrocade_hardware/cst/Papilio_RetroCade.cst
+//
+// Removed vs snestang.cst: m0s[0-5] SPI bus, sd_clk/sd_cmd/sd_dat[0-3]
+
+IO_LOC "sys_clk" H11;        // 27MHz oscillator on Tang Primer 20K module
+IO_PORT "sys_clk" IO_TYPE=LVCMOS33 PULL_MODE=NONE BANK_VCCIO=3.3;
+
+IO_LOC "s0" T10;             // Key1 FPGA_RST button
+IO_PORT "s0" IO_TYPE=LVCMOS33 PULL_MODE=UP BANK_VCCIO=3.3;
+
+// HDMI — Papilio Retrocade (verified via A2600Nano retrocade project)
+IO_LOC "tmds_clk_p" P6,T6;
+IO_PORT "tmds_clk_p" PULL_MODE=NONE IO_TYPE=LVCMOS33D DRIVE=8 BANK_VCCIO=3.3;
+IO_LOC "tmds_d_p[0]" P8,T8;
+IO_PORT "tmds_d_p[0]" PULL_MODE=NONE IO_TYPE=LVCMOS33D DRIVE=8 BANK_VCCIO=3.3;
+IO_LOC "tmds_d_p[1]" T11,P11;
+IO_PORT "tmds_d_p[1]" PULL_MODE=NONE IO_TYPE=LVCMOS33D DRIVE=8 BANK_VCCIO=3.3;
+IO_LOC "tmds_d_p[2]" T12,R11;
+IO_PORT "tmds_d_p[2]" PULL_MODE=NONE IO_TYPE=LVCMOS33D DRIVE=8 BANK_VCCIO=3.3;
+
+// UART to ESP32-S3 (replaces m0s SPI bus and SD card)
+// E14: FPGA uart_rx — ESP32 GPIO43 (TX) drives this
+// C9:  FPGA uart_tx — ESP32 GPIO44 (RX) reads this
+IO_LOC "UART_RXD" E14;
+IO_PORT "UART_RXD" IO_TYPE=LVCMOS33 PULL_MODE=UP;
+IO_LOC "UART_TXD" C9;
+IO_PORT "UART_TXD" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+
+// DualShock 1 - PMOD bottom row (IOB0-IOB3): L8, M6, P7, R7
+IO_LOC "ds_clk" L8;
+IO_PORT "ds_clk" PULL_MODE=NONE IO_TYPE=LVCMOS33;
+IO_LOC "ds_miso" P7;
+IO_PORT "ds_miso" PULL_MODE=UP IO_TYPE=LVCMOS33;
+IO_LOC "ds_mosi" M6;
+IO_PORT "ds_mosi" PULL_MODE=NONE IO_TYPE=LVCMOS33;
+IO_LOC "ds_cs" R7;
+IO_PORT "ds_cs" PULL_MODE=NONE IO_TYPE=LVCMOS33;
+
+// DualShock 2 - PMOD top row (IOA0-IOA3): N9, R9, N8, L9
+IO_LOC "ds_clk2" N9;
+IO_PORT "ds_clk2" PULL_MODE=NONE IO_TYPE=LVCMOS33;
+IO_LOC "ds_miso2" R9;
+IO_PORT "ds_miso2" PULL_MODE=UP IO_TYPE=LVCMOS33;
+IO_LOC "ds_mosi2" N8;
+IO_PORT "ds_mosi2" PULL_MODE=NONE IO_TYPE=LVCMOS33;
+IO_LOC "ds_cs2" L9;
+IO_PORT "ds_cs2" PULL_MODE=NONE IO_TYPE=LVCMOS33;
+
+// SDRAM - Papilio Retrocade on-board IS42S16160J (16-bit, 13 row addr)
+IO_LOC "IO_sdram_dq[0]" K13;
+IO_PORT "IO_sdram_dq[0]" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+IO_LOC "IO_sdram_dq[1]" K12;
+IO_PORT "IO_sdram_dq[1]" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+IO_LOC "IO_sdram_dq[2]" K11;
+IO_PORT "IO_sdram_dq[2]" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+IO_LOC "IO_sdram_dq[3]" L13;
+IO_PORT "IO_sdram_dq[3]" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+IO_LOC "IO_sdram_dq[4]" H15;
+IO_PORT "IO_sdram_dq[4]" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+IO_LOC "IO_sdram_dq[5]" G16;
+IO_PORT "IO_sdram_dq[5]" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+IO_LOC "IO_sdram_dq[6]" H14;
+IO_PORT "IO_sdram_dq[6]" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+IO_LOC "IO_sdram_dq[7]" H16;
+IO_PORT "IO_sdram_dq[7]" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+IO_LOC "IO_sdram_dq[8]" C12;
+IO_PORT "IO_sdram_dq[8]" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+IO_LOC "IO_sdram_dq[9]" B12;
+IO_PORT "IO_sdram_dq[9]" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+IO_LOC "IO_sdram_dq[10]" E16;
+IO_PORT "IO_sdram_dq[10]" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+IO_LOC "IO_sdram_dq[11]" F15;
+IO_PORT "IO_sdram_dq[11]" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+IO_LOC "IO_sdram_dq[12]" D16;
+IO_PORT "IO_sdram_dq[12]" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+IO_LOC "IO_sdram_dq[13]" E10;
+IO_PORT "IO_sdram_dq[13]" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+IO_LOC "IO_sdram_dq[14]" D10;
+IO_PORT "IO_sdram_dq[14]" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+IO_LOC "IO_sdram_dq[15]" D11;
+IO_PORT "IO_sdram_dq[15]" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+
+IO_LOC "O_sdram_addr[0]" N15;
+IO_PORT "O_sdram_addr[0]" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+IO_LOC "O_sdram_addr[1]" R16;
+IO_PORT "O_sdram_addr[1]" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+IO_LOC "O_sdram_addr[2]" P15;
+IO_PORT "O_sdram_addr[2]" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+IO_LOC "O_sdram_addr[3]" P16;
+IO_PORT "O_sdram_addr[3]" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+IO_LOC "O_sdram_addr[4]" H13;
+IO_PORT "O_sdram_addr[4]" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+IO_LOC "O_sdram_addr[5]" G14;
+IO_PORT "O_sdram_addr[5]" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+IO_LOC "O_sdram_addr[6]" G15;
+IO_PORT "O_sdram_addr[6]" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+IO_LOC "O_sdram_addr[7]" F14;
+IO_PORT "O_sdram_addr[7]" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+IO_LOC "O_sdram_addr[8]" F16;
+IO_PORT "O_sdram_addr[8]" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+IO_LOC "O_sdram_addr[9]" E15;
+IO_PORT "O_sdram_addr[9]" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+IO_LOC "O_sdram_addr[10]" N16;
+IO_PORT "O_sdram_addr[10]" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+IO_LOC "O_sdram_addr[11]" D14;
+IO_PORT "O_sdram_addr[11]" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+IO_LOC "O_sdram_addr[12]" A15;
+IO_PORT "O_sdram_addr[12]" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+
+IO_LOC "O_sdram_ba[0]" L16;
+IO_PORT "O_sdram_ba[0]" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+IO_LOC "O_sdram_ba[1]" N14;
+IO_PORT "O_sdram_ba[1]" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+
+IO_LOC "O_sdram_dqm[0]" J15;
+IO_PORT "O_sdram_dqm[0]" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+IO_LOC "O_sdram_dqm[1]" B13;
+IO_PORT "O_sdram_dqm[1]" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+
+IO_LOC "O_sdram_clk" A14;
+IO_PORT "O_sdram_clk" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+IO_LOC "O_sdram_cke" B14;
+IO_PORT "O_sdram_cke" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+IO_LOC "O_sdram_wen_n" K16;
+IO_PORT "O_sdram_wen_n" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+IO_LOC "O_sdram_ras_n" K15;
+IO_PORT "O_sdram_ras_n" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+IO_LOC "O_sdram_cas_n" K14;
+IO_PORT "O_sdram_cas_n" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+IO_LOC "O_sdram_cs_n" T9;
+IO_PORT "O_sdram_cs_n" IO_TYPE=LVCMOS33 PULL_MODE=UP;
